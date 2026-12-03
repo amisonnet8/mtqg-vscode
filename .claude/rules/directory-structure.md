@@ -24,10 +24,8 @@ mtqg-vscode/
 *├── .gitignore
 *├── trivy.yaml
 *├── .mtqg/
-*├── .mcp.json               （mtqg・crube・fnazeのMCPサーバー）
+*├── .mcp.json               （mtqg・crubeのMCPサーバー）
 ├── .crube/                 （このリポジトリのファイルの説明。crube。`structure.txt`は英語、`structure_ja.txt`は日本語、`ignore`は`.gitignore`に合わせて手で保つ。**コミットする**。`.claude/rules/crube-usage.md`）
-├── .fnaze/changes/         （コミットごとの説明。fnaze。**コミットする**。`.claude/rules/fnaze-usage.md`）
-├── .githooks/              （git のフック。`pre-commit`：説明の無いコミットを止める。`core.hooksPath`は`postCreate.sh`が設定する）
 *├── docs/design/vscode-extension.md（**今の設計**を保つ。経緯は、戻すと同じ問題が起きるものだけ。ほかは`.mtqg/`に記録。連番の索引README.mdは、ファイルが1つしか無いため廃止）
 *├── .devcontainer/
 *│   ├── devcontainer.json
@@ -35,7 +33,7 @@ mtqg-vscode/
 *│   └── postCreate.sh
 *├── .claude/
 *│   ├── rules/
-*│   ├── hooks/               （build.sh、crube-untracked.sh：Write のあとに未説明を知らせる。Claude Code のフックで、git のフックは`.githooks/`）
+*│   ├── hooks/               （build.sh、crube-untracked.sh：Write のあとに未説明を知らせる）
 *│   └── settings.json
 *├── qsokufile                （build・unit・check・test・trivy・shellcheck・package）
 *├── package.json / package-lock.json / tsconfig.json / .vscodeignore
@@ -107,9 +105,7 @@ mtqg-vscode/
 ## 各ファイル・ディレクトリの補足
 
 - **`.mcp.json`**: `mtqg mcp`（MCPサーバー）の配線。`mtqg init --agent claude-code`が書くものと同じ。その後ろに、crubeのMCPサーバー（`crube mcp --allow-write`。1つだけで、言語は道具の引数`lang`）を手で足している（`.claude/rules/crube-usage.md`）
-- **`.crube/`**: このリポジトリのファイルとディレクトリの説明（`.claude/rules/crube-usage.md`）。**コミットする**（`.gitignore`の`!/.crube/`）。`ignore`は`.gitignore`を手で写したもの（crube は`.gitignore`を読まない）。ただし、`.fnaze/changes/`の説明のファイルは、説明を付けず`ignore`でだけ外す（パターンのエントリにすると、最初の`fnaze new`まで何にも当たらず`orphan`になるため）
-- **`.fnaze/`**: コミットごとの説明を fnaze で書き、そのコミットに入れる（`.claude/rules/fnaze-usage.md`）。**コミットする**（`.gitignore`の`!/.fnaze/`）。`.devcontainer/postCreate.sh`が無ければ`fnaze init`で作る
-- **`.githooks/`**: 追跡する git のフック。`.git/hooks/`は git に乗らないので、ここに置いて`core.hooksPath`で指す（`.devcontainer/postCreate.sh`）。`pre-commit`は fnaze の`docs/examples/pre-commit`と、先頭のコメントのほかは同じ中身
+- **`.crube/`**: このリポジトリのファイルとディレクトリの説明（`.claude/rules/crube-usage.md`）。**コミットする**（`.gitignore`の`!/.crube/`）。`ignore`は`.gitignore`を手で写したもの（crube は`.gitignore`を読まない）
 - **`.devcontainer/devcontainer-lock.json`**: コンテナのビルドで自動で作られる。**コミットする**（この版のfeatureでテストなどが通った証明になる）。featureを新しくしたいときは、lockを消してビルドし直し、新しいlockをコミットする
 - **`.gitattributes`**: `* text=auto eol=lf`。Windowsランナーでの改行コード変換による誤検知を防ぐ（`.claude/rules/testing.md`）。`.mtqg/`の中の`.gitattributes`は`mtqg init`が置くもので、別物
 - **`.gitignore`のドットファイル**: ルート直下のドットファイル・ドットディレクトリは**許可リスト方式**（`/.*`を無視し、追跡するものだけ`!`で戻す。`.claude/`の中は`/.claude/*`を無視して`settings.json`・`rules/`・`hooks/`だけ戻す。スキルを足すときは`!/.claude/skills/`の行も足す）。サンドボックスが作業ディレクトリ直下に出すダミーファイルを`git add -A`で混ぜないため（`.claude/rules/testing.md`）。**追跡するドットファイルを新しく足すときは、`.gitignore`に`!`の行を足すこと**。足さないと`git add`が無視する

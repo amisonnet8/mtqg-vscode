@@ -11,7 +11,7 @@
 | `qsoku check` | `build`・`unit`をまとめて実行 | **作業の区切りで必ず通す**（`.claude/rules/testing.md`） |
 | `qsoku test` | 拡張開発ホスト（本物のVS Code）でのテスト（`test/vscode/`）。Linuxでは`xvfb-run`で包む | 拡張開発ホストに関わる変更。**サンドボックスの外で動かす**（`.claude/rules/testing.md`「Bashサンドボックスの落とし穴」） |
 | `qsoku trivy` | 既知の脆弱性・ライセンスの検査（`--include-dev-deps`） | 依存を足したとき、`package-lock.json`が変わったとき |
-| `qsoku shellcheck` | 追跡中の`*.sh`・`*.bash`と`.githooks/`のフックをShellCheckにかける | シェルスクリプトを足したとき |
+| `qsoku shellcheck` | 追跡中の`*.sh`・`*.bash`をShellCheckにかける | シェルスクリプトを足したとき |
 | `qsoku package` | `out/`を消してビルドし、`npx vsce package`で`.vsix`を作る | 公開の前。サンドボックスの中では失敗する（`.claude/rules/testing.md`） |
 
 一覧は、今ある`qsokufile`の内容そのもの。`qsoku .list`（名前とコマンド）か`qsoku .names`（名前だけ）で確かめる。**引数なしで`qsoku`とだけ打っても、使い方と定義済みの名前が出る。**

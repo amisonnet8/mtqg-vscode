@@ -16,12 +16,11 @@
 		testing.md	テスト方針と、サンドボックス・OS ごとの CI の落とし穴
 		ui.md	UI の方針：英語、文字に頼らない、6画面、機能を足さない
 		working-with-human.md	人間への頼み方：小さなつまずき、確認、見え方の了承
-		fnaze-usage.md	fnaze の使い方：コミットごとに英語と日本語で説明を書く手順、pre-commit、落とし穴
 	settings.json	Claude Code の許可・サンドボックス・フック（人間が管理する）
 .devcontainer/	開発用のコンテナ
 	devcontainer-lock.json	コンテナを作ったときの feature の版
 	devcontainer.json	コンテナの定義と VS Code の設定
-	postCreate.sh	コンテナを作ったあとに1回動く：道具（qsoku・mtqg・crube・fnaze・Trivy）と補完を入れ、.fnaze/ を作り、git のフックを .githooks/ に向ける
+	postCreate.sh	コンテナを作ったあとに1回動く：道具（qsoku・mtqg・crube・Trivy）と補完を入れる
 .github/	GitHub の設定
 	workflows/	GitHub Actions のワークフロー
 		ci.yml	CI：3つの OS と2つの mtqg の版で qsoku check・test、ShellCheck、Trivy。release.yml からも呼ばれる
@@ -112,7 +111,7 @@ test/	テスト（node:test）
 			index.ts	ホストの中で node:test の run() を呼び、テストが終わるのを待つ
 .gitattributes	改行（すべて LF）
 .gitignore	git に入れないもの。ルート直下のドットで始まる名前は許可リスト方式
-.mcp.json	Claude Code に mtqg・crube（サーバーは1つで、言語は引数 lang）・fnaze の MCP サーバーをつなぐ設定
+.mcp.json	Claude Code に mtqg と crube（サーバーは1つで、言語は引数 lang）の MCP サーバーをつなぐ設定
 .vscodeignore	パッケージ（.vsix）に入れないファイル
 CHANGELOG.md	版ごとの変更。GitHub Release の本文にもなる
 CLAUDE.md	このリポジトリでの Claude Code のルールと、読むべきルールファイルの案内
@@ -124,8 +123,3 @@ package.json	拡張のマニフェスト：版、コマンド、メニュー、�
 qsokufile	ビルド・テスト・lint の名前つきコマンド（qsoku）
 trivy.yaml	Trivy の設定：何を脆弱性・ライセンスの失敗とみなすか
 tsconfig.json	拡張のホスト側とテストのコンパイラ設定
-.fnaze/	コミットごとの説明を fnaze で書いたもの（.claude/rules/fnaze-usage.md）。.devcontainer/postCreate.sh が作る（fnaze init）
-	changes/	説明のファイル。コミット1つにつき組1つ（英語と日本語）
-		| <日時>_<UUID>[_<言語>].txt。fnaze new で作り、fnaze title・set・rm で書く。1つずつに説明を付けても意味が無いので、.crube/ignore で外す
-.githooks/	このリポジトリの git のフック（core.hooksPath。.devcontainer/postCreate.sh が設定する）
-	pre-commit	fnaze の docs/examples/pre-commit：説明のファイルを足さないコミットと、いちばん新しい組を fnaze status --require が報告するコミットを止める

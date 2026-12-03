@@ -16,12 +16,11 @@
 		testing.md	Test policy, and pitfalls of the sandbox and of CI on each OS
 		ui.md	UI policy: English, not relying on text, six screens, no new features
 		working-with-human.md	How to ask people: small blockers, checks, and approval of what users see
-		fnaze-usage.md	Using fnaze: describing each commit in English and Japanese, the pre-commit hook, pitfalls
 	settings.json	Permissions, sandbox and hooks of Claude Code (managed by people)
 .devcontainer/	Development container
 	devcontainer-lock.json	Versions of the features the container was built with
 	devcontainer.json	Container definition and VS Code settings
-	postCreate.sh	Runs once the container is made: installs the tools (qsoku, mtqg, crube, fnaze, Trivy) and their shell completion, makes .fnaze/ and points git at .githooks/
+	postCreate.sh	Runs once the container is made: installs the tools (qsoku, mtqg, crube, Trivy) and their shell completion
 .github/	GitHub settings
 	workflows/	GitHub Actions workflows
 		ci.yml	CI: qsoku check and test on three OSes and two mtqg versions, ShellCheck and Trivy; also called by release.yml
@@ -112,7 +111,7 @@ test/	Tests (node:test)
 			index.ts	Runs node:test's run() inside the host and waits for the tests to end
 .gitattributes	Line endings: LF everywhere
 .gitignore	Files kept out of git; dot entries in the root are an allowlist
-.mcp.json	MCP servers for Claude Code: mtqg, crube (one server, the language passed as lang) and fnaze
+.mcp.json	MCP servers for Claude Code: mtqg and crube (one server, the language passed as lang)
 .vscodeignore	Files kept out of the packaged .vsix
 CHANGELOG.md	Changes of each version; also the notes of its GitHub Release
 CLAUDE.md	Rules for Claude Code in this repository, and the rule files to read
@@ -124,8 +123,3 @@ package.json	Extension manifest: version, commands, menus and development depend
 qsokufile	Named commands for build, test and lint (qsoku)
 trivy.yaml	Trivy settings: what counts as a vulnerability or license failure
 tsconfig.json	Compiler settings for the extension host and the tests
-.fnaze/	The description of each commit, written with fnaze (.claude/rules/fnaze-usage.md); made by .devcontainer/postCreate.sh (fnaze init)
-	changes/	The description files, one group per commit, in English and Japanese
-		| <datetime>_<UUID>[_<language>].txt, made by fnaze new and written by fnaze title, set and rm. Left out by .crube/ignore: a description of each one would add nothing.
-.githooks/	The git hooks of this repository (core.hooksPath, set by .devcontainer/postCreate.sh)
-	pre-commit	fnaze's docs/examples/pre-commit: stops a commit that adds no description file, or whose newest group fnaze status --require reports

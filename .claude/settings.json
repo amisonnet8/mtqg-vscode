@@ -82,8 +82,7 @@
     "allow": [
       "Bash(qsoku test)",
       "Bash(xvfb-run *)",
-      "mcp__crube",
-      "mcp__fnaze"
+      "mcp__crube"
     ],
     "ask": [
       "Bash(git reset --hard*)",
@@ -100,7 +99,6 @@
   },
   "enabledMcpjsonServers": [
     "mtqg",
-    "crube",
-    "fnaze"
+    "crube"
   ]
 }

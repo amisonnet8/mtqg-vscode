@@ -29,8 +29,6 @@ out/
 !/.github/
 !/.mtqg/
 !/.vscode/
-!/.fnaze/
-!/.githooks/
 !/.claude/
 /.claude/*
 !/.claude/settings.json
@@ -38,5 +36,3 @@ out/
 !/.claude/hooks/
 # mtqg: .local/ is not committed.
 /.mtqg/.local/
-# fnaze: the description files, one per commit, are described by changes/ as a whole.
-/.fnaze/changes/*
