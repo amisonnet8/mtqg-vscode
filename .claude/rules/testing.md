@@ -74,14 +74,14 @@
 
 ## Bashサンドボックスの落とし穴
 
-> devcontainer内でClaude Codeが実行するBashコマンドは、既定でOSレベルのサンドボックス（Linux bubblewrap）にかかる。`.claude/settings.json`の`sandbox`でファイルシステムの書き込み先とネットワーク接続先を許可リストで絞っている（2026-09-30導入、CLAUDE.md「権限・自動化について」）。ここは、その設定の下で`qsoku check`・`qsoku test`・`qsoku trivy`・`qsoku shellcheck`・`npm ci`を実際に動かして見つかった落とし穴の記録。
+> devcontainer内でClaude Codeが実行するBashコマンドは、既定でOSレベルのサンドボックス（Linux bubblewrap）にかかる。`.claude/settings.json`の`sandbox`でファイルシステムの書き込み先とネットワーク接続先を許可リストで絞っている（2026-09-30導入、CLAUDE.md「権限・自動化（`.claude/settings.json`）」、AGENTS.md「権限と設定」）。Codexは`.codex/config.toml`の`permissions.project`で、同じ範囲を許可している。ここは、その設定の下で`qsoku check`・`qsoku test`・`qsoku trivy`・`qsoku shellcheck`・`npm ci`を実際に動かして見つかった落とし穴の記録。
 
 - **Linuxでは`bubblewrap`（`bwrap`）と`socat`が無いと、`settings.json`に`sandbox.enabled: true`があってもサンドボックスは警告なしに無効のまま動く。** 許可リスト外のドメインに接続できる・ダミーの`.bashrc`等が出ない、が兆候。`.devcontainer/postCreate.sh`が、無いものだけを`apt-get install`する（ベースイメージによっては最初から入っているため、入っているか確認してから入れる。プロジェクトに依存しないブロックなので、他のリポジトリにもそのまま使える）
 - **Xvfbを使うもの（`qsoku test`＝`xvfb-run`＋実VS Code、「動かして確かめる」のスクリーンショット手順）は、Linuxのサンドボックスの中では動かない。** Xvfbはunixドメインソケットで待ち受けるが、LinuxのサンドボックスはネットワークネームスペースでUnixソケットを全部使えなくしており（`$TMPDIR`でも`listen`が`EPERM`）、`allowUnixSockets`・`allowAllUnixSockets`はLinuxでは効果がない（公式ドキュメント）。症状は、`xvfb-run -a`が`:99`、`:100`、…と延々失敗して`DISPLAY`だけ割り当て、VS Codeが`Missing X server or $DISPLAY`で`SIGTRAP`になる（bug`2d4ad01d30`。`qsoku check`・`trivy`・`shellcheck`・`npm ci`は影響を受けない）。`allowWrite`で`/tmp/.X11-unix`や`/tmp`を許可しても解決しない（途中の`Could not create lock file`が消えるだけ）。**対処は`sandbox.excludedCommands`に`qsoku test`・`xvfb-run *`を入れ、サンドボックスの外で動かす**（確認ダイアログが出ないよう`permissions.allow`にも同じ2つを入れる）。**`excludedCommands`に一致するのは、そのコマンド単体で実行したときだけ。** `qsoku test > log 2>&1; ...`のようにリダイレクトや`;`でつなぐと一致せず、サンドボックスの中で動いて同じ`SIGTRAP`になる。ログを取りたいときも`qsoku test`単体で実行する。付随して出る`~/.vscode/argv.json`のEROFS警告・`update.code.visualstudio.com`の名前解決失敗（インストール済みの版にフォールバック）・Fontconfigのキャッシュ警告は、テストの結果に影響しない
 - **Trivyの脆弱性DBの取得先は`ghcr.io`ではなく`mirror.gcr.io`（`mirror.gcr.io/aquasec/trivy-db:2`）。** 名前から`ghcr.io`（GitHub Container Registry）を許可すればよいと思い込むと、`qsoku trivy`が`sandbox_violations`で失敗する。実際に動かして初めて分かった（bug`3f91787d2c`）
 - **Trivyの脆弱性DBは`~/.cache/trivy`に書き込む。** `filesystem.allowWrite`にこれが無いと、ネットワークを許可してもダウンロード後の書き込みで`read-only file system`になる（`.claude/settings.json`で対処済み）
 - **`filesystem.allowWrite`は、既に存在するパスしか効かない。** `~/.cache`自体は書き込み不可なので、`~/.cache/trivy`・`~/.cache/go-build`・`~/.npm`が無いまっさらなコンテナでは、最初の`qsoku trivy`・`npm ci`等が`read-only file system`で失敗する。`.devcontainer/postCreate.sh`が`settings.json`の`allowWrite`を読んで全部先に`mkdir -p`する（mtqg本体で先に見つかった落とし穴。一覧を二重に持たないので、`allowWrite`を変えてもスクリプトの修正は要らない）
-- **`check.trivy.dev`への接続（Trivyのバージョン確認機能）は、許可リストに無くても`qsoku trivy`の結果・終了コードには影響しない。** `sandbox_violations`として警告は出るが、スキャン自体（脆弱性・ライセンスのレポート）は正常に完了する。実害のない拒否なので許可リストに足すかは任意
+- **Trivyは、版の確認と利用状況の送信のため`check.trivy.dev`へつなぐ。`qsokufile`の`trivy`は`--skip-version-check`・`--disable-telemetry`で、これを止めている。** Claude Codeのサンドボックスでは拒否されても警告だけでスキャンは終わったが、Codexのサンドボックスではそこで止まった（bug`0c6f641646`）。許可リストには足さない。`trivy`を直接打つときも、この2つを付ける
 - **`git fetch`・`git pull`（リモートのgithub.comへの読み取り）と`gh pr create`には`github.com`・`api.github.com`への許可が要る。** この拡張の運用ルールで禁止しているのは`git push`だけなので、fetch/pullはask・denyどちらにも入らず素通りする想定だが、サンドボックスのネットワーク許可が無いと接続自体がブロックされる（`.claude/settings.json`で対処済み）
 - **許可リストに無いものに当たったら、自分で回り道を探し続けない。** `.claude/rules/working-with-human.md` 2章の形で、何をどこに足すかを短く頼む
 - **`sudo`は、サンドボックスの中では承認しても失敗する。** サンドボックスのuidの付け替え（特権の無いユーザー名前空間）で、本来rootが持つファイルがnobodyの持ち物に見え、`sudo`自身の所有者の確認に落ちる。`sudo`が要るときは、人間のターミナルで動かすよう頼む（`.claude/rules/working-with-human.md` 2章）
@@ -91,6 +91,8 @@
 
 - **`qsoku package`（`vsce package`）は、サンドボックスの中では失敗する。** 作業ディレクトリ直下のダミーファイル（`.bash_profile`・`.bashrc`等、上の項目）をvsceのsecretlintが読もうとして`EACCES`になる。中身の確認だけなら`npx vsce ls`が通る（ダミーの点ファイルが一覧に混じるが、実際のリポジトリにはなく、無視してよい）。実際の`.vsix`づくりは、サンドボックスの外の人間のターミナルで行う
 - **公開前に`npx vsce ls`で、パッケージに入るファイルを必ず目で確かめる。** `.vscodeignore`に載っていないものは、そのまま公開物に入る。srwr導入後の初回確認で、`.srwr/key`（鍵）・`.srwr/lock`・`.srwr/tapes/`が入っていた（todo`77f9e71300`）。`.vscodeignore`が主要な作業用ディレクトリを除外していることは、`test/unit/vscodeignore.test.ts`が検査する——新しい作業用ディレクトリ（ツールの状態置き場など）を足したら、`.vscodeignore`と、このテストの一覧の両方に足す
+- **Codexは、`.codex/config.toml`を起動したときにだけ読む。** 設定に書き込み先を足しても、それより前から起動していたCodexには効かず、`read-only file system`になる（mtqgで、`~/.cache/go-build`に書けず`qsoku check`が止まった。2026-12-04）。設定やフックの信頼を変えたら、Codexを起動し直す
+- **Codexのサンドボックスは、本物の`/tmp`に空のディレクトリ`.git`・`.agents`・`.codex`・`.aws`を作り、Codexを止めても残る**（mtqgで分かった。2026-12-04）。そのあとは、`/tmp`の下の一時ディレクトリが「gitのリポジトリの中」に見える。`.git`を探してリポジトリのルートを決めるコードや、gitを動かすテストのうち、リポジトリの外を想定したものが、**Claude Codeでも**落ちる。Claude Codeのサンドボックスは`/tmp`に書けないので消せない。**単体テストがこの形で落ちたら`ls -d /tmp/.git`で確かめ、人間に`rmdir /tmp/.git /tmp/.agents /tmp/.codex /tmp/.aws`を頼む**（空のディレクトリだけを消す）。Codexを動かすと、またできる
 
 ## 壊して確かめる、という考え方
 

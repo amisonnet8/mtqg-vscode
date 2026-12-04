@@ -1,8 +1,9 @@
 .claude/	リポジトリで共有する Claude Code の設定
-	hooks/	Claude Code が道具の前後に動かすフック
-		build.sh	Edit・Write で .ts・package.json・tsconfig.json を変えたあと qsoku build を動かし、失敗を知らせる
-		crube-untracked.sh	Write でファイルを作ったあと、説明の無いパスを言語ごとに Claude に知らせる
-	rules/	このリポジトリで作業するときのルール（日本語）。いつ読むかは CLAUDE.md にある
+	hooks/	Claude Code（.claude/settings.json）と Codex（.codex/hooks.json）が道具の前後に動かすフックのスクリプト
+		build.sh	AI が .ts・package.json・tsconfig.json を編集したあと qsoku build を動かし、失敗を返す（Claude Code・Codex 共通）
+		crube-untracked.sh	AI がファイルを作ったあと、説明の無いパスを言語ごとに知らせる（Claude Code・Codex 共通）
+		changed-paths.sh	Claude Code・Codex のフックの入力を読み、リポジトリのルートと、道具が触ったファイルを出す
+	rules/	このリポジトリで作業するときのルール（日本語。どのAIにも共通）。いつ読むかは AGENTS.md にある
 		crube-usage.md	crube の使い方：MCP と CLI、場所の探し方、両方の言語の説明の保ち方
 		datetime.md	日時の扱い：UTC で持ち、表示だけ利用者のタイムゾーンに直す
 		dependencies.md	npm の依存の線引き：実行時は0、開発時は Microsoft 公式と TypeScript だけ
@@ -114,7 +115,7 @@ test/	テスト（node:test）
 .mcp.json	Claude Code に mtqg と crube（サーバーは1つで、言語は引数 lang）の MCP サーバーをつなぐ設定
 .vscodeignore	パッケージ（.vsix）に入れないファイル
 CHANGELOG.md	版ごとの変更。GitHub Release の本文にもなる
-CLAUDE.md	このリポジトリでの Claude Code のルールと、読むべきルールファイルの案内
+CLAUDE.md	Claude Code 向けに AGENTS.md を取り込み、Claude Code だけのこと（設定・フック・MCP・権限）を足す
 LICENSE	MIT ライセンス
 README.md	Marketplace に出る拡張の説明（英語）
 README_ja.md	README.md の日本語版
@@ -123,3 +124,9 @@ package.json	拡張のマニフェスト：版、コマンド、メニュー、�
 qsokufile	ビルド・テスト・lint の名前つきコマンド（qsoku）
 trivy.yaml	Trivy の設定：何を脆弱性・ライセンスの失敗とみなすか
 tsconfig.json	拡張のホスト側とテストのコンパイラ設定
+AGENTS.md	このリポジトリで作業するAI（Claude Code・Codex に共通）のルールの本体と、いつどのルールファイルを読むかの案内
+.codex/	Codex の設定（人間が管理する。.claude/settings.json と同じ扱い）。プロジェクトを信頼したときだけ読まれる
+	config.toml	Codex の MCP サーバー（mtqg・crube）、シェルでの mtqg の記録者 codex、サンドボックスと承認
+	hooks.json	Codex のフック：開始時と終わる前の mtqg と、apply_patch のあとの共通の .claude/hooks のスクリプト
+	rules/	Codex のコマンドの規則
+		default.rules	Codex が動かしてはいけない（git push など）・先に聞くコマンド。.claude/settings.json と同じ

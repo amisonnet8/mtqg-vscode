@@ -1,6 +1,7 @@
 .vscode/**
 .devcontainer/**
 .claude/**
+.codex/**
 .mtqg/**
 .crube/**
 .github/**
@@ -13,6 +14,7 @@ out/test/**
 .gitignore
 .mcp.json
 .vscodeignore
+AGENTS.md
 CLAUDE.md
 qsokufile
 trivy.yaml

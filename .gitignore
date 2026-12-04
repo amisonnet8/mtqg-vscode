@@ -24,6 +24,8 @@ out/
 !/.vscode/
 
 # .claude/: only the shared files (settings.local.json stays personal)
+# Codex settings (managed by people, like .claude/settings.json).
+!/.codex/
 !/.claude/
 /.claude/*
 !/.claude/settings.json

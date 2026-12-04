@@ -2,13 +2,14 @@
 
 新しいファイルを追加する際は、どこに置くかをここで確かめる。**構成を変えたら、この文書も同じ変更の中で直す。**
 
-**このリポジトリの説明（`.crube/`）も保つ。** ファイル・ディレクトリを足す・動かす・消すときは、同じ変更の中で英語と日本語の説明を直し、コミットの前に両方の言語で`crube status --require all`を通す。やり方（MCPとCLI、`.crube/ignore`の保ち方）は`.claude/rules/crube-usage.md`
+**このリポジトリの説明（`.crube/`）も保つ。** ファイル・ディレクトリを足す・動かす・消すときは、同じ変更の中で英語と日本語の説明を直し、コミットの前に両方の言語で`crube status --require all --lang en`・`--lang ja`を通す。やり方（MCPとCLI、`.crube/ignore`の保ち方）は`.claude/rules/crube-usage.md`
 
 `*`は初期構成（2026-09-26）・拡張の雛形（todo`97779f964e`）・CLI層（todo`cd0d242c55`）・Webviewの土台（todo`b9caf0b88c`）・Rules/Glossary画面（todo`daf43fc83d`）・ToDo画面（todo`4e09f42a9f`）・QA画面（todo`8b7b600827`）・Bugs画面（todo`13570d152b`）・Memo画面（todo`01ee2706ce`）・エディタからの記録作成コマンド（todo`24f2e871d5`）・CI（todo`53cbaa3265`）・パッケージング準備（todo`2f60eb9fb1`）で作ったもの。6画面と主な操作、CI、Marketplace向けのREADME・CHANGELOGが揃った。それ以外は、後続のtodoで足す予定のもの。
 
 ```
 mtqg-vscode/
-*├── CLAUDE.md
+├── AGENTS.md               （AIのルールの本体。Claude Code・Codexに共通）
+*├── CLAUDE.md               （`@AGENTS.md`を取り込み、Claude Codeだけのことを書く）
 *├── LICENSE
 *├── README.md               （Marketplaceの説明。英語版、正式公開向けに本格作成。mtqg本体READMEと同じ構成：中央寄せヘッダー・バッジ・デモGIF）
 *├── README_ja.md            （READMEの日本語版）
@@ -31,9 +32,10 @@ mtqg-vscode/
 *│   ├── devcontainer.json
 *│   ├── devcontainer-lock.json（コンテナのビルドで自動で作られる。**コミットする**）
 *│   └── postCreate.sh
+├── .codex/                 （Codex の設定。config.toml・hooks.json・rules/。人間が管理する。プロジェクトを信頼したときだけ読まれる）
 *├── .claude/
 *│   ├── rules/
-*│   ├── hooks/               （build.sh、crube-untracked.sh：Write のあとに未説明を知らせる）
+*│   ├── hooks/               （build.sh・crube-untracked.sh・changed-paths.sh：Claude Code と Codex に共通のフックのスクリプト）
 *│   └── settings.json
 *├── qsokufile                （build・unit・check・test・trivy・shellcheck・package）
 *├── package.json / package-lock.json / tsconfig.json / .vscodeignore
@@ -108,6 +110,6 @@ mtqg-vscode/
 - **`.crube/`**: このリポジトリのファイルとディレクトリの説明（`.claude/rules/crube-usage.md`）。**コミットする**（`.gitignore`の`!/.crube/`）。`ignore`は`.gitignore`を手で写したもの（crube は`.gitignore`を読まない）
 - **`.devcontainer/devcontainer-lock.json`**: コンテナのビルドで自動で作られる。**コミットする**（この版のfeatureでテストなどが通った証明になる）。featureを新しくしたいときは、lockを消してビルドし直し、新しいlockをコミットする
 - **`.gitattributes`**: `* text=auto eol=lf`。Windowsランナーでの改行コード変換による誤検知を防ぐ（`.claude/rules/testing.md`）。`.mtqg/`の中の`.gitattributes`は`mtqg init`が置くもので、別物
-- **`.gitignore`のドットファイル**: ルート直下のドットファイル・ドットディレクトリは**許可リスト方式**（`/.*`を無視し、追跡するものだけ`!`で戻す。`.claude/`の中は`/.claude/*`を無視して`settings.json`・`rules/`・`hooks/`だけ戻す。スキルを足すときは`!/.claude/skills/`の行も足す）。サンドボックスが作業ディレクトリ直下に出すダミーファイルを`git add -A`で混ぜないため（`.claude/rules/testing.md`）。**追跡するドットファイルを新しく足すときは、`.gitignore`に`!`の行を足すこと**。足さないと`git add`が無視する
+- **`.gitignore`のドットファイル**: ルート直下のドットファイル・ドットディレクトリは**許可リスト方式**（`/.*`を無視し、追跡するものだけ`!`で戻す。`.claude/`の中は`/.claude/*`を無視して`settings.json`・`rules/`・`hooks/`だけ戻す。スキルを足すときは`!/.claude/skills/`の行も足す。AIに共通のスキル（`.agents/skills/`）を足すときは、`.gitignore`と`.crube/ignore`に`!/.agents/`、`.vscodeignore`と`test/unit/vscodeignore.test.ts`に`.agents/**`も足す。今は無いので、どれにも書いていない）。サンドボックスが作業ディレクトリ直下に出すダミーファイルを`git add -A`で混ぜないため（`.claude/rules/testing.md`）。**追跡するドットファイルを新しく足すときは、`.gitignore`に`!`の行を足すこと**。足さないと`git add`が無視する
 - **配布物（`.vsix`）**: リポジトリにコミットしない（`.gitignore`の`*.vsix`）。公開物に入るものは`.vscodeignore`で決める（`.claude/rules/distribution.md`）
 - **シェルスクリプト**: 最小限にする。追跡中のものは`qsoku shellcheck`の対象になる（`.claude/rules/testing.md`）

@@ -1,69 +1,17 @@
 # CLAUDE.md
 
-このファイルは mtqg-vscode プロジェクトで作業する際、Claude Code が常に踏まえるべき前提を示す。
+このリポジトリのAI向けの本体は`AGENTS.md`（Claude Code・Codexに共通）。ここで取り込み、その下にClaude Codeだけのことを書く。
 
-## mtqg-vscodeとは
+@AGENTS.md
 
-mtqg（**(m)emo & rules・(t)odo・(q)a & bugs・(g)lossary** を`.mtqg/journal.jsonl`に追記するCLIツール、`github.com/amisonnet8/mtqg`）を、人間が作業の流れの中で使うためのVSCode拡張。**記録作成のアシストと、状態・過程の表示に絞る**（mtqg設計§11.4）。
+## Claude Codeだけのこと
 
-mtqg本体はGo製・CLIのみ。データの解釈・書き込みはすべてmtqg本体のCLIに任せ、この拡張は`--json`で呼び出す入口の1つに徹する（`.claude/rules/mtqg-cli.md`）。TypeScript・Node.jsのコードはこのリポジトリだけに置き、mtqg本体には持ち込まない。
+- **ルールは`.claude/rules/`を起動時にすべて読む**（`AGENTS.md`「参照すべきファイル」を開き直さなくてよい）
+- **MCPは`.mcp.json`**（mtqg・crube）。`.claude/settings.json`の`enabledMcpjsonServers`に無いと現れない（そのときはCLIで進める）
+- **mtqgの記録者**は、`.claude/settings.json`の`env`の`MTQG_AUTHOR_KIND=ai`・`MTQG_AUTHOR_NAME=claude-code`
+- 人間に選んでもらうときは`AskUserQuestion`を使う（`.claude/rules/working-with-human.md`）
 
-## 参照すべきファイル
-
-作業を始める前に、以下を確認すること。
-
-- **`docs/design/`** — **今の設計**の記録（日本語）。経緯は、前のやり方に戻すと同じ問題がまた起きるものだけを書き、それ以外は`.mtqg/`に記録する（`.claude/rules/documentation.md`）。`vscode-extension.md`にmtqg設計§11.4の写しと、この拡張固有の未決事項がある
-- **`.claude/rules/mtqg-usage.md`** — mtqgの使い方（記録者、種類の使い分け、こまめに記録する）。**このリポジトリに`PLAN.md`は無い。`mtqg context`が現状・今後を知るための一次情報**
-- **`.claude/rules/qsoku-usage.md`** — qsokuの使い方（`qsokufile`の名前の一覧、呼び方、書式、`//`、シェル連携）。**ビルド・テストは`npx tsc`・`node --test`などを直接打たず、ここの名前で実行する**
-- **`.claude/rules/crube-usage.md`** — crubeの使い方（MCPの`crube`とCLI、言語の渡し方、場所の探し方、英語と日本語の説明の保ち方）。**場所を探す前、ファイルを足す・動かす・消す前に読む**
-- **`.claude/rules/mtqg-cli.md`** — mtqg本体とのつながり方（子プロセス起動、`--json`、エラーの扱い）
-- **`.claude/rules/ui.md`** — UIの方針（英語・文字に頼らない、6画面、機能を足さない原則、レイアウト詳細は未定）
-- **`.claude/rules/dependencies.md`** — npm依存の線引き
-- **`.claude/rules/directory-structure.md`** — ディレクトリ構成と、ファイルの置き場所の判断基準。**新しいファイルを追加するときに読む**
-- **`.claude/rules/testing.md`** — テスト方針（拡張のテスト、期待値の決め方、動かして確かめる手順、Bashサンドボックス・CIの落とし穴）
-- **`.claude/rules/datetime.md`** — 日時の扱い（データは UTC で持ち、表示だけ利用者のタイムゾーンに直す。瞬間で比べる、時計を差し替える）。**日時を保存・表示・比較するコードを書くときに読む（mtqgの記録の日時を表示する画面も含む）**
-- **`.claude/rules/working-with-human.md`** — 人間とのやり取り（頼み方の3種類、小さなつまずきの頼み方、確認の自動化、見え方を変えるときの了承）。**人間に何かを頼む前に読む**
-- **`.claude/rules/naming.md`** — 命名規則（mtqgの用語対応表をそのまま使う）
-- **`.claude/rules/distribution.md`** — 配布方法（タグで動くリリース（`.vsix`を添付した GitHub Release まで自動）、Marketplaceへの公開は人間）
-- **`.claude/rules/documentation.md`** — ドキュメントの書き方（例の値は道具で求める、`docs/design/`に書く経緯の線引き。そのほかは未記入で、決まったら書く）
-
-これらのルールファイルは、実装中に得た細かい気づき・教訓をClaude Code自身が育てていくものである。新しく気づいたルール・踏んだ落とし穴があれば、該当するファイルに追記すること。どのファイルにも当てはまらない新しい種類の気づきであれば、新しいルールファイルを作ってよい（作ったらこの一覧にも足すこと）。
-
-## 文書と今のコードが食い違うとき
-
-- **文書（`CLAUDE.md`・`.claude/rules/`・`docs/`・コメント）の書き方と、すでにあるコードの書き方が食い違うときは、コードの書き方に従う。** 命名・構成・エラーの扱い・テストの形などは、文書の例より、今のコードで実際に使われている形に合わせて書く
-- **見つけた食い違いは、その作業の最後の返答で全部挙げる。** 文書のどこと、コードのどこが、どう違うかを1件ずつ書く。どちらに合わせて直すかは人間が決めるので、文書もコードも、その場では直さない（`.claude/rules/working-with-human.md` 1章「別の作業の流れで見つけた問題は、先に直さず提案する」）
-
-## 開発の進め方
-
-- **`PLAN.md`は使わない。mtqgで記録する。** `mtqg context`だけでこのリポジトリの現状・次にやることが分かる状態を保つ（`.claude/rules/mtqg-usage.md`）
-- **ファイルの変更は、組み込みの`Edit`・`Write`で行う。** Bashでの書き換え（`sed -i`・リダイレクト）はしない（ビルドとcrubeのフックが動かない。下の「権限・自動化について」）
-- **このリポジトリの中の場所は、まずcrubeで引く**（MCPの`find`・`tree`・`show`、または`crube find …`）。ファイル・ディレクトリを足す・動かす・消すときは、同じ変更の中で英語と日本語の説明を直し、コミットの前に両方の言語で`crube status --require all`を通す（`.claude/rules/crube-usage.md`）
-- 実装後は`.claude/rules/testing.md`に従い、ビルド確認に加えて実際の動作確認（`qsoku check`、必要に応じて`qsoku test`・`qsoku trivy`・`qsoku shellcheck`）を行うこと。判断に迷ったら実行する側に倒すこと
-- 依存を足すときは`.claude/rules/dependencies.md`の線引きに従う。足したら、Trivyでライセンス・脆弱性を確認すること（`qsoku trivy`）
-
-## 守ること（設計の芯）
-
-実装の細部より優先する。これを崩す変更は、実装する前に必ず相談すること。
-
-- **役割外のものを足さない。** 新しいデータや操作を増やさず、すでにある記録を「書きやすく、見やすく」する（`.claude/rules/ui.md`「UIは豊かにするが、機能は足さない」）
-- **データの解釈はmtqg本体のCLIに任せる。** `.mtqg/`の中を直接読み書きしない
-- **UIは英語、文字に頼らない。** 色だけで意味を伝えない
-
-## ドキュメントの言語
-
-- **`CLAUDE.md`・`.claude/rules/`・`docs/design/`は日本語のみ**
-- **コード・コメント・コミットメッセージ・UIの文言は英語**
-
-## gitの扱い（Claude Codeの作業として）
-
-- **pushは人間が行う。** Claude Codeはコミットまでで止めること。`git push`は`.claude/settings.json`で拒否（deny）されている
-- 作業の区切りでこまめにコミットしてよい（消してしまったときに戻せるように）
-- `git reset --hard`・`git clean`は、コミットしていない作業を消すので、使う前に必ず理由を説明すること
-- **Marketplaceへの公開（`vsce publish`）は人間が行う。** `.claude/settings.json`で拒否されている
-- **コミット前に`git config user.email`／`user.name`を確認する。** このリポジトリの`.git/config`に、本来の設定（`amisonnet8`／`65074207+amisonnet8@users.noreply.github.com`、GitHubのプライバシー用noreplyアドレス）を上書きする`[user] name=demo email=a@b.c`が紛れ込んでいたことがあった（2026-09-26、原因不明の別セッション・別環境が同じ作業ディレクトリを操作した痕跡と推測。同時期にmtqgへも英語のテストデータが誤って登録されていた）。**修正時、ローカルの上書きを一度unsetしてグローバル設定（`amisonnet8@gmail.com`）にフォールバックさせてしまったが、これも本来このリポジトリで使うべきアドレスとは違っていた**（人間の指摘で発覚）。改めて`.git/config`にローカルで`user.email = 65074207+amisonnet8@users.noreply.github.com`・`user.name = amisonnet8`を設定し直した（グローバル設定は変更していない）。すでにpush済みの過去のコミット（`0557d6d`以降）はそのまま放置と決まっている（履歴の書き換え・force-pushはしない）が、**今後は同じことが再発しないよう、コミットする前に`git config user.email`を一度確認し、`65074207+amisonnet8@users.noreply.github.com`と違う値ならローカルの上書き（`.git/config`の`[user]`セクション）を疑う**
-
-## 権限・自動化について
+### 権限・自動化（`.claude/settings.json`）
 
 `.claude/settings.json`（人間が管理する）により、次の設定になっている。
 
@@ -78,18 +26,5 @@ mtqg本体はGo製・CLIのみ。データの解釈・書き込みはすべてmt
 ビルドの自動フック（`PostToolUse`）が設定されている。`Edit`・`Write`・`MultiEdit`で`.ts`・`package.json`・`tsconfig.json`を変えると`.claude/hooks/build.sh`が走る（`qsoku build`）。失敗すると理由がClaude Codeに返る。複数ファイルにまたがる編集の途中は、まだ書いていないファイルを参照して一時的に失敗することがある。
 
 **crubeの配線**：`.mcp.json`に、crubeのMCPサーバーが1つある（`crube`。`crube mcp --allow-write`）。言語は、道具の引数`lang`（CLIは`--lang`）でいつも明示する。`Write`のあとには`.claude/hooks/crube-untracked.sh`が、説明の無いパスを言語ごとに知らせる（止めはしない）。詳細は`.claude/rules/crube-usage.md`。
-
-## mtqgでの記録について
-
-作業の中で生まれる「気づき・やること・質問と答え・不具合とそのやり取り・用語の合意・この先も効き続ける決まり事」は、コードにもコミットにも残らず、チャットの履歴やメモアプリに散って失われやすい。`mtqg`（`m`emo & rules・`t`odo・`q`a & bugs・`g`lossary）はそれを`.mtqg/journal.jsonl`に追記し、gitに乗せて共有する。使い方は`.claude/rules/mtqg-usage.md`。`.mtqg/`には決まり事（rule）を9件登録済み——`mtqg context`で確認できる。AIエージェントからは、フック（`.claude/settings.json`の`mtqg hook`）とMCPサーバー（`.mcp.json`の`mtqg mcp`）の両方で使える。
-
-## ルール・スキルの提案
-
-作業を進める中で、以下に気づいたら、都度こちらから提案すること（提案するだけで、勝手に作成・適用はしない。判断はこちらが行う）。
-
-- **新しいルールにした方がよさそうな知見**: 同じ種類の判断や落とし穴に複数回遭遇した、既存の`.claude/rules/`のどれにも当てはまらない、といった場合。どのファイルに追記すべきか、あるいは新規ファイルが必要かも合わせて提案する
-- **Skill化した方が効率的そうな作業**: 「同じ手順を3回目繰り返している」など、パターン化できそうな一連の作業に気づいた場合。まだ実装が薄い段階では無理に提案する必要はない。パターンが実際に繰り返されてから提案すること
-
-提案は気づいたタイミングで随時行ってよく、まとめて報告するために貯めておく必要はない。
 
 This repository records its development with mtqg: run `mtqg context` at the start of a session, and see `.mtqg/SCHEMA.md` for the data format.

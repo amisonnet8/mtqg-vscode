@@ -38,7 +38,10 @@ test: qsoku build && (cd //; if command -v xvfb-run >/dev/null 2>&1; then env -u
 # --include-dev-deps: this project's runtime dependencies are always empty
 # by design (.claude/rules/dependencies.md), so without this flag trivy scans
 # nothing at all.
-trivy: (cd //; trivy fs --config trivy.yaml --include-dev-deps .)
+# --skip-version-check, --disable-telemetry: Trivy otherwise connects to
+# check.trivy.dev, which the sandboxes do not allow; Codex's sandbox stops the
+# scan there (.claude/rules/testing.md).
+trivy: (cd //; trivy fs --config trivy.yaml --include-dev-deps --skip-version-check --disable-telemetry .)
 
 shellcheck: (cd //; git ls-files '*.sh' '*.bash' | xargs -r shellcheck)
 

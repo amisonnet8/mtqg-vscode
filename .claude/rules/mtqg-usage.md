@@ -8,7 +8,14 @@
 
 ## 記録者
 
-`.claude/settings.json`の`env`に`MTQG_AUTHOR_KIND=ai`・`MTQG_AUTHOR_NAME=claude-code`を設定済み。コマンドの前に明示しなくても、このリポジトリでのmtqgコマンドは記録者`ai`/`claude-code`になる。人間が記録するときだけ、`.claude/settings.json`の値を上書きするよう明示して呼ぶ（例：`MTQG_AUTHOR_KIND=human MTQG_AUTHOR_NAME=amisonnet8 mtqg r add "..."`）。
+AIごとに記録者が決まる。入口によって決まり方が違う。
+
+| 入口 | 記録者の決まり方 | Claude Code | Codex |
+|---|---|---|---|
+| シェルの`mtqg` | 環境変数`MTQG_AUTHOR_KIND`・`MTQG_AUTHOR_NAME`（Claude Codeは`.claude/settings.json`の`env`、Codexは`.codex/config.toml`の`[shell_environment_policy.set]`） | `ai`/`claude-code` | `ai`/`codex` |
+| MCP（`mtqg mcp`） | MCPのクライアントが名乗った名前。**`MTQG_AUTHOR_*`は読まない**（mtqg本体の仕様） | `ai`/`claude-code` | `ai`/`codex-mcp-client` |
+
+Codexの記録者が入口で2つに分かれるのは受け入れている（人間の判断、q&a`a6edc3e807`）。MCPのサーバーに`env`で`MTQG_AUTHOR_NAME`を渡しても効かない（bug`0c6f641646`）。コマンドの前に明示しなくても、このリポジトリでのmtqgコマンドは、上の記録者になる。人間がAIのシェルから記録するときだけ、環境変数を上書きするよう明示して呼ぶ（例：`MTQG_AUTHOR_KIND=human MTQG_AUTHOR_NAME=amisonnet8 mtqg r add "..."`）。
 
 ## 何をどの種類で記録するか
 

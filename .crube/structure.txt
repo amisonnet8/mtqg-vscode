@@ -1,8 +1,9 @@
 .claude/	Claude Code settings shared in the repository
-	hooks/	Hooks that Claude Code runs around its tools
-		build.sh	After Edit or Write changes a .ts, package.json or tsconfig.json, runs qsoku build and reports a failure
-		crube-untracked.sh	After Write creates a file, tells Claude which of its paths have no description, per language
-	rules/	Rules for working in this repository (Japanese); CLAUDE.md says when to read each
+	hooks/	Hook scripts run around the tools of Claude Code (.claude/settings.json) and Codex (.codex/hooks.json)
+		build.sh	After the AI edits a .ts, package.json or tsconfig.json file, runs qsoku build and reports failures (Claude Code and Codex)
+		crube-untracked.sh	After the AI creates files, tells it which of their paths have no description, per language (Claude Code and Codex)
+		changed-paths.sh	Reads the hook input of Claude Code or Codex and prints the repository root and the files the tool call touched
+	rules/	Rules for working in this repository (Japanese), shared by every AI agent; AGENTS.md says when to read each
 		crube-usage.md	Using crube: MCP and the CLI, finding places, keeping descriptions in both languages
 		datetime.md	Dates and times: keep UTC, show in the local time zone
 		dependencies.md	npm dependencies: none at run time; only Microsoft's and TypeScript for development
@@ -114,7 +115,7 @@ test/	Tests (node:test)
 .mcp.json	MCP servers for Claude Code: mtqg and crube (one server, the language passed as lang)
 .vscodeignore	Files kept out of the packaged .vsix
 CHANGELOG.md	Changes of each version; also the notes of its GitHub Release
-CLAUDE.md	Rules for Claude Code in this repository, and the rule files to read
+CLAUDE.md	Imports AGENTS.md for Claude Code, then what only Claude Code has: its settings, hooks, MCP and permissions
 LICENSE	MIT license
 README.md	Description of the extension on the Marketplace (English)
 README_ja.md	Japanese version of README.md
@@ -123,3 +124,9 @@ package.json	Extension manifest: version, commands, menus and development depend
 qsokufile	Named commands for build, test and lint (qsoku)
 trivy.yaml	Trivy settings: what counts as a vulnerability or license failure
 tsconfig.json	Compiler settings for the extension host and the tests
+AGENTS.md	Rules for the AI agents working in this repository (Claude Code and Codex alike), and the rule files to read when
+.codex/	Codex settings (managed by people, like .claude/settings.json); read only when the project is trusted
+	config.toml	MCP servers (mtqg, crube), the mtqg author codex of the shell, the sandbox and approvals of Codex
+	hooks.json	Codex hooks: mtqg at the start and the end, and after apply_patch the shared .claude/hooks scripts
+	rules/	Command rules of Codex
+		default.rules	Commands Codex must not run (git push and others) or must ask first, the same as .claude/settings.json
